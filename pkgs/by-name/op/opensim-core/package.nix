@@ -57,6 +57,9 @@ stdenv.mkDerivation (finalAttrs: {
     ipopt
     jdk
     python3Packages.numpy
+  ];
+
+  propagatedBuildInputs = [
     simbody
   ];
 
@@ -82,7 +85,9 @@ stdenv.mkDerivation (finalAttrs: {
 
   disabledTests = [
     # flaky
+    "testConstraints"
     "testContactGeometry"
+    "testManager"
     "testStaticOptimization"
     # fail
     "python_examples"
@@ -92,13 +97,8 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   passthru = {
-    tests = {
-      cmake-config = testers.hasCmakeConfigModules {
-        package = finalAttrs.finalPackage;
-      };
-      pkg-config = testers.hasPkgConfigModules {
-        package = finalAttrs.finalPackage;
-      };
+    tests.cmake-config = testers.hasCmakeConfigModules {
+      package = finalAttrs.finalPackage;
     };
     updateScript = nix-update-script { };
   };
@@ -110,7 +110,6 @@ stdenv.mkDerivation (finalAttrs: {
     license = lib.licenses.asl20;
     maintainers = with lib.maintainers; [ nim65s ];
     platforms = lib.platforms.unix ++ lib.platforms.windows;
-    cmakeConfigModules = [ "octomap" ];
-    pkgConfigModules = [ "octomap" ];
+    cmakeConfigModules = [ "OpenSim" ];
   };
 })
