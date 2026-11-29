@@ -36,17 +36,9 @@ stdenv.mkDerivation (finalAttrs: {
     owner = "opensim-org";
     repo = "opensim-core";
     # tag = finalAttrs.version;
-    # hash = "sha256-fZfeVeIexsOD6A0jiSaXvga5sV8TJNJOPI2WcxGKDQ8=";
     rev = "c594ccb9c789ac1451ce4961ecd563b6712b2d93";
     hash = "sha256-pb8R/vGrMMwm6uz2YZ2Yqm0B3wch6D2zVpYlFQXYST0=";
   };
-
-  postPatch = ''
-    substituteInPlace cmake/CMakeLists.txt \
-      --replace-fail \
-        "get_target_property(CASADI_LIBRARY_LOCATION casadi LOCATION)" \
-        "get_target_property(CASADI_LIBRARY_LOCATION casadi::casadi LOCATION)"
-  '';
 
   nativeBuildInputs = [
     cmake
@@ -100,7 +92,6 @@ stdenv.mkDerivation (finalAttrs: {
   ];
 
   passthru = {
-    updateScript = nix-update-script { };
     tests = {
       cmake-config = testers.hasCmakeConfigModules {
         package = finalAttrs.finalPackage;
@@ -109,6 +100,7 @@ stdenv.mkDerivation (finalAttrs: {
         package = finalAttrs.finalPackage;
       };
     };
+    updateScript = nix-update-script { };
   };
 
   meta = {
