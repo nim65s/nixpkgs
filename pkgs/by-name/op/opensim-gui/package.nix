@@ -25,16 +25,17 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "opensim-gui";
-  version = "4.6";
+  version = "4.6-unstable-2026-11-09";
   __structuredAttrs = true;
   strictDeps = true;
 
   src = fetchFromGitHub {
     owner = "opensim-org";
     repo = "opensim-gui";
-    tag = finalAttrs.version;
-    hash = "sha256-1d74mNpzektx4j35Te1XvEnhjO6KD/Z7vvmx2jND+pk=";
-    fetchSubmodules = true; # nor opensim-models, opensim-visualizer & opensim-viewer
+    # tag = finalAttrs.version;
+    rev = "ed5c301197a90b66a1c052c9a9f35465e87086b1";
+    hash = "sha256-YjYrblkQ4JPyCDI1yzsN2AYZ4f54E0u2T1TE6Si4eo0=";
+    fetchSubmodules = true; # for opensim-models, opensim-visualizer & opensim-viewer
   };
 
   npmRoot = "Gui/opensim/opensim-viewer";
