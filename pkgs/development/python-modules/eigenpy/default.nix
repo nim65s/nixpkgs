@@ -25,14 +25,14 @@
 }:
 buildPythonPackage (finalAttrs: {
   pname = "eigenpy";
-  version = "3.14.0";
+  version = "4.0.0";
   pyproject = false; # Built with cmake
 
   src = fetchFromGitHub {
     owner = "stack-of-tasks";
     repo = "eigenpy";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-fYQVXCn2hElsZFQXEm313IdK/CZ+ZCmuK+Gj5uHb1c8=";
+    hash = "sha256-sD2j+u1nmDAoOT7b1QDaCabmmpIApuj9aIhfjqKc2Kg=";
   };
 
   outputs = [
@@ -46,6 +46,7 @@ buildPythonPackage (finalAttrs: {
     (lib.cmakeBool "BUILD_TESTING_SCIPY" finalAttrs.finalPackage.doInstallCheck)
     (lib.cmakeBool "BUILD_WITH_CHOLMOD_SUPPORT" withCholmod)
     (lib.cmakeBool "BUILD_WITH_ACCELERATE_SUPPORT" withAccelerate)
+    (lib.cmakeBool "GENERATE_PYTHON_STUBS" true)
   ];
 
   # Fontconfig error: Cannot load default config file: No such file: (null)
