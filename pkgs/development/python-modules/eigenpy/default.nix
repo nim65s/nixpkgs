@@ -31,8 +31,10 @@ buildPythonPackage (finalAttrs: {
   src = fetchFromGitHub {
     owner = "stack-of-tasks";
     repo = "eigenpy";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-sD2j+u1nmDAoOT7b1QDaCabmmpIApuj9aIhfjqKc2Kg=";
+    # tag = "v${finalAttrs.version}";
+    # hash = "sha256-sD2j+u1nmDAoOT7b1QDaCabmmpIApuj9aIhfjqKc2Kg=";
+    rev = "7ba3b92bf58124d64d3e492898a9c93688639671"; # https://github.com/stack-of-tasks/eigenpy/pull/682
+    hash = "sha256-/FOtzl+gKrU+hZCGPCcppHyhJvaCc5itFVPlfoVHybM=";
   };
 
   outputs = [
@@ -51,6 +53,11 @@ buildPythonPackage (finalAttrs: {
 
   # Fontconfig error: Cannot load default config file: No such file: (null)
   env.FONTCONFIG_FILE = "${fontconfig.out}/etc/fonts/fonts.conf";
+
+  # Fontconfig error: No writable cache directories
+  preBuild = ''
+    export XDG_CACHE_HOME=$(mktemp -d)
+  '';
 
   nativeBuildInputs = jrl-cmakemodules.docsNativeBuildInputs;
 
@@ -79,6 +86,9 @@ buildPythonPackage (finalAttrs: {
       };
     };
   };
+
+  doInstallCheck = true;
+  installCheckTarget = "test";
 
   meta = {
     description = "Bindings between Numpy and Eigen using Boost.Python";

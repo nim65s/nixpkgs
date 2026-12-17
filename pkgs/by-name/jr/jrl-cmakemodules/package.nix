@@ -25,6 +25,7 @@
   python3Packages,
   simde,
   suitesparse,
+  testers,
 }:
 
 let
@@ -45,8 +46,10 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "jrl-umi3218";
     repo = "jrl-cmakemodules";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-PX4umhwIXEJqFbvhYZM1WqiPqZ8RJgvFvtroxGDg9mU=";
+    # tag = "v${finalAttrs.version}";
+    # hash = "sha256-PX4umhwIXEJqFbvhYZM1WqiPqZ8RJgvFvtroxGDg9mU=";
+    rev = "f2a7ccb38fc279bd1ebe2df17787410bb2fee2a5"; # almost 2.5.0
+    hash = "sha256-d9O2t/RSmC7muoPIwtdR27880qGj259wtxfoM5502Vc=";
   };
 
   buildInputs = [ bashNonInteractive ];
@@ -104,6 +107,11 @@ stdenv.mkDerivation (finalAttrs: {
       (lib.cmakeBool "BUILD_DOCUMENTATION" true)
       (lib.cmakeBool "INSTALL_DOCUMENTATION" true)
     ];
+    tests = {
+      cmake-config = testers.hasCmakeConfigModules {
+        package = finalAttrs.finalPackage;
+      };
+    };
   };
 
   meta = {
@@ -113,5 +121,6 @@ stdenv.mkDerivation (finalAttrs: {
     license = lib.licenses.lgpl3Plus;
     maintainers = [ lib.maintainers.nim65s ];
     platforms = lib.platforms.all;
+    cmakeConfigModules = [ "jrl-cmakemodules" ];
   };
 })

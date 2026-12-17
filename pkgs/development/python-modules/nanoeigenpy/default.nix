@@ -3,7 +3,6 @@
   buildPythonPackage,
   fetchFromGitHub,
   nix-update-script,
-  python,
 
   # nativeBuildInputs
   nanobind,
@@ -19,6 +18,9 @@
   # checkInputs
   pytest,
   scipy,
+
+  fontconfig,
+  testers,
 }:
 
 buildPythonPackage (finalAttrs: {
@@ -27,20 +29,14 @@ buildPythonPackage (finalAttrs: {
   pyproject = false; # Built with cmake
 
   src = fetchFromGitHub {
-    owner = "Simple-Robotics";
+    # owner = "Simple-Robotics";
     repo = "nanoeigenpy";
-    tag = "v${finalAttrs.version}";
-    hash = "sha256-FWNIZFzY7BXC3vQKsIUFIJr3dQ8V1+OOmt5mKQP9/3M=";
+    # tag = "v${finalAttrs.version}";
+    # hash = "sha256-FWNIZFzY7BXC3vQKsIUFIJr3dQ8V1+OOmt5mKQP9/3M=";
+    owner = "nim65s";
+    rev = "56a0d94d6a74eb8118f50bf6c9d70f056e277615";
+    hash = "sha256-5MZGfGR7oe6x8wEjMlDKDWKN/ILYs9QpLvN6BGhOlhQ=";
   };
-
-  # Fix:
-  # > PermissionError: [Errno 13] Permission denied:
-  # > '/nix/store/…-python3-3.12.9/lib/python3.12/site-packages/nanoeigenpy.pyi'
-  postPatch = ''
-    substituteInPlace CMakeLists.txt --replace-fail \
-      "$""{Python_SITELIB}" \
-      "${python.sitePackages}"
-  '';
 
   outputs = [
     "dev"
@@ -50,7 +46,7 @@ buildPythonPackage (finalAttrs: {
 
   cmakeFlags = jrl-cmakemodules.docsCmakeFlags ++ [
     (lib.cmakeBool "INSTALL_DOCUMENTATION" true)
-    (lib.cmakeBool "BUILD_TESTING" true)
+    (lib.cmakeBool "BUILD_TESTING" finalAttrs.finalPackage.doInstallCheck)
     (lib.cmakeBool "BUILD_WITH_CHOLMOD_SUPPORT" true)
     # Accelerate support in eigen requires
     # https://gitlab.com/libeigen/eigen/-/merge_requests/856
@@ -69,22 +65,30 @@ buildPythonPackage (finalAttrs: {
     numpy
   ];
 
-  checkInputs = [
+  nativeInstallCheckInputs = [
+    pytest # cmake wants pytest executable
+  ];
+
+  installCheckInputs = [
     pytest
     scipy
   ];
 
-  # Ensure the unit tests are built
-  preInstallCheck = "make test";
+  installCheckTarget = "test";
 
   pythonImportsCheck = [ "nanoeigenpy" ];
 
-  passthru.updateScript = nix-update-script { };
+  passthru = {
+    updateScript = nix-update-script { };
+    tests = {
+      cmake-config = testers.hasCmakeConfigModules {
+        package = finalAttrs.finalPackage;
+      };
+    };
+  };
 
-  postFixup = ''
-    substituteInPlace $dev/lib/cmake/nanoeigenpy/nanoeigenpyConfig.cmake \
-      --replace-fail $out $dev
-  '';
+  # Fontconfig error: Cannot load default config file
+  env.FONTCONFIG_FILE = "${fontconfig.out}/etc/fonts/fonts.conf";
 
   meta = {
     description = "Support library for bindings between Eigen in C++ and Python, based on nanobind";
@@ -93,5 +97,6 @@ buildPythonPackage (finalAttrs: {
     license = lib.licenses.bsd3;
     maintainers = with lib.maintainers; [ nim65s ];
     platforms = lib.platforms.unix ++ lib.platforms.windows;
+    cmakeConfigModules = [ "nanoeigenpy" ];
   };
 })
